@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户信息查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #f0f7ff;
+            padding-top: 80px;
+        }
+        .container {
+            width: 480px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        .search-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        #uid {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ccd6dd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        #result {
+            min-height: 120px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            white-space: pre-wrap;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>用户信息查询</h2>
+    <div class="search-area">
+        <input type="number" id="uid" placeholder="请输入用户ID">
+        <button onclick="getUser()">查询</button>
+    </div>
+    <div id="result"></div>
+</div>
+
+<script>
+    async function getUser(){
+        const id = document.getElementById("uid").value.trim();
+        const resBox = document.getElementById("result");
+        if(!id){
+            resBox.innerText = "请输入用户ID";
+            return;
+        }
+        try{
+            const resp = await fetch(`/user/${id}`);
+            if(!resp.ok){
+                resBox.innerText = "❌ 未找到该用户或接口异常";
+                return;
+            }
+            const data = await resp.json();
+            resBox.innerText = JSON.stringify(data,null,2);
+        }catch(e){
+            resBox.innerText = "❌ 请求失败："+e.message;
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同人作品站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #f5faf7;
+            padding: 24px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .search-wrap {
+            flex: 1;
+            margin-right:16px;
+            display:flex;
+            gap:6px;
+        }
+        .search-wrap input {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 999px;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .search-wrap select {
+            border-radius:999px;
+            border:none;
+            padding:0 10px;
+        }
+        .search-wrap button {
+            width:40px;
+            border:none;
+            border-radius:50%;
+            background:#b8d9c9;
+            cursor:pointer;
+        }
+        .top-btn {
+            padding:9px 18px;
+            border:none;
+            border-radius:999px;
+            background:#7cb89c;
+            color:white;
+            font-size:14px;
+            cursor:pointer;
+        }
+        .tip {
+            background:#e6f4ed;
+            padding:14px 16px;
+            border-radius:16px;
+            margin-bottom:24px;
+            color:#387057;
+        }
+        .section-title {
+            font-size:20px;
+            color:#3b7259;
+            margin-bottom:14px;
+            font-weight:bold;
+        }
+        .article-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap:14px;
+        }
+        .article-item {
+            background:white;
+            padding:16px;
+            border-radius:16px;
+            box-shadow:0 2px 10px rgba(0,0,0,0.05);
+            cursor:pointer;
+        }
+        .article-item h4 {
+            font-size:17px;
+            color:#222;
+            margin-bottom:6px;
+        }
+        .article-item .sub {
+            font-size:13px;
+            color:#779b8b;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="search-wrap">
+            <select id="searchType">
+                <option value="title">按文章名</option>
+                <option value="author">按作者</option>
+                <option value="tag">按标签</option>
+            </select>
+            <input id="searchKey" placeholder="输入内容搜索同人文章">
+            <button onclick="searchArticle()">🔍</button>
+        </div>
+        <button class="top-btn" id="userBtn" onclick="goLoginOrPublish()">登录</button>
+    </header>
+
+    <div class="tip">
+        文荒？口味挑？试试精准搜索吧！
+    </div>
+
+    <div>
+        <div class="section-title">大家都在看</div>
+        <div class="article-grid" id="recommendList">
+            <!-- 后端随机返回文章填充这里 -->
+            <div class="article-item">
+                <h4>示例文章标题</h4>
+                <div class="sub">作者：xxx｜标签：xxx</div>
+            </div>
+            <div class="article-item">
+                <h4>另一篇同人</h4>
+                <div class="sub">作者：xxx｜标签：xxx</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem("token");
+    const userBtn = document.getElementById("userBtn");
+
+    // 登录后切换按钮文字
+    if(token){
+        userBtn.innerText = "上传文章";
+    }
+
+    function goLoginOrPublish(){
+        if(token){
+            location.href = "publish.html";
+        }else{
+            location.href = "login.html";
+        }
+    }
+
+    function searchArticle(){
+        const type = document.getElementById("searchType").value;
+        const keyword = document.getElementById("searchKey").value.trim();
+        if(!keyword){
+            alert("请输入搜索内容");
+            return;
+        }
+        // 这里请求后端接口，传 type + keyword，拿到结果渲染列表
+        console.log("搜索：", type, keyword);
+    }
+</script>
+</body>
+</html>

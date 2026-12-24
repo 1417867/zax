@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft Yahei", sans-serif; }
+        body { background: #f5faf7; padding: 30px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .title { font-size: 26px; color: #3b7259; font-weight: bold; }
+        .user { color: #668878; font-size: 14px; margin-bottom: 8px; }
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .primary { background: #7cb89c; color: white; }
+        .logout { background: #e7f1ec; color: #3b7259; margin-left: 8px; }
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(80, 130, 105, 0.08);
+            margin-bottom: 16px;
+        }
+        .card h3 { color: #2f5f49; margin-bottom: 8px; }
+        .meta { color: #83a293; font-size: 13px; margin-bottom: 10px; }
+        .tags { margin-bottom: 12px; }
+        .tag {
+            display: inline-block;
+            background: #e8f5ee;
+            color: #438064;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+        .content {
+            color: #555;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            max-height: 120px;
+            overflow: hidden;
+        }
+        .delete {
+            background: #fdecec;
+            color: #d65a5a;
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+        .empty {
+            text-align: center;
+            color: #8aa89a;
+            padding: 50px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top">
+        <div>
+            <div class="title">个人中心</div>
+            <div class="user" id="userInfo">加载中...</div>
+        </div>
+        <div>
+            <button class="primary" onclick="location.href='/publish.html'">发布文章</button>
+            <button class="logout" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <div id="articleList"></div>
+</div>
+
+<script>
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        location.href = "/login.html";
+    }
+
+    function authFetch(url, options = {}) {
+        options.headers = Object.assign({
+            "token": token
+        }, options.headers || {});
+        return fetch(url, options);
+    }
+
+    async function loadUser() {
+        try {
+            const res = await authFetch("/info");
+            const data = await res.json();
+
+            if (data.msg && data.msg.includes("token")) {
+                localStorage.removeItem("token");
+                location.href = "/login.html";
+                return;
+            }
+
+            document.getElementById("userInfo").innerText =
+                "欢迎你，" + (data.username || "用户") + "（ID：" + (data.userId || "") + "）";
+        } catch (e) {
+            document.getElementById("userInfo").innerText = "用户信息加载失败";
+        }
+    }
+
+    async function loadMyArticles() {
+        const box = document.getElementById("articleList");
+
+        try {
+            const res = await authFetch("/article/my");
+            const data = await res.json();
+
+            let list = [];
+            if (Array.isArray(data)) list = data;
+            else if (Array.isArray(data.data)) list = data.data;
+            else if (Array.isArray(data.records)) list = data.records;
+            else if (Array.isArray(data.rows)) list = data.rows;
+
+            if (!list.length) {
+                box.innerHTML = '<div class="card empty">你还没有发布文章，点击右上角“发布文章”开始创作吧。</div>';
+                return;
+            }
+
+            box.innerHTML = list.map(article => {
+                const tags = (article.tags || article.tag || "")
+                    .split(",")
+                    .filter(Boolean)
+                    .map(tag => `<span class="tag">${tag}</span>`)
+                    .join("");
+
+                return `
+                    <div class="card">
+                        <h3>${article.title || "未命名文章"}</h3>
+                        <div class="meta">
+                            作者：${article.authorName || article.username || ""}
+                            ｜发布时间：${article.createTime || ""}
+                        </div>
+                        <div class="tags">${tags}</div>
+                        <div class="content">${article.content || ""}</div>
+                        <div style="margin-top:14px;">
+                            <button class="delete" onclick="deleteArticle(${article.id})">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        } catch (e) {
+            box.innerHTML = '<div class="card empty">文章加载失败，请确认后端接口 /article/my 是否存在。</div>';
+        }
+    }
+
+    async function deleteArticle(id) {
+        if (!confirm("确定删除这篇文章吗？")) return;
+
+        const res = await authFetch("/article/" + id, {
+            method: "DELETE"
+        });
+
+        if (res.ok) {
+            alert("删除成功");
+            loadMyArticles();
+        } else {
+            alert("删除失败");
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem("token");
+        location.href = "/login.html";
+    }
+
+    loadUser();
+    loadMyArticles();
+</script>
+</body>
+</html>

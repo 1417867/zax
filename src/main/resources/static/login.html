@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:#f5faf7;padding:40px;}
+        .box{max-width:420px;margin:0 auto;background:white;padding:30px;border-radius:18px;}
+        h2{color:#3b7259;margin-bottom:20px;text-align:center;}
+        .item{margin-bottom:16px;}
+        label{display:block;margin-bottom:5px;color:#444;}
+        input{width:100%;padding:10px 12px;border:1px solid #d2e5dc;border-radius:12px;font-size:15px;}
+        button{width:100%;padding:11px;border:none;border-radius:999px;background:#7cb89c;color:#fff;font-size:15px;cursor:pointer;}
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>账号登录</h2>
+    <div class="item">
+        <label>账号</label>
+        <input id="username">
+    </div>
+    <div class="item">
+        <label>密码</label>
+        <input type="password" id="password">
+    </div>
+    <button onclick="doLogin()">登录</button>
+    <div style="margin-top:14px;text-align:center;">
+        <a href="home.html">返回主页</a>
+    </div>
+</div>
+<script>
+    async function doLogin(){
+        const u = document.getElementById("username").value.trim();
+        const p = document.getElementById("password").value.trim();
+        if(!u||!p){
+            alert("账号密码不能为空");
+            return;
+        }
+        const res = await fetch("/user/login",{
+            method:"POST",
+            headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:"username="+u+"&password="+p
+        });
+        const data = await res.json();
+        if(data.token){
+            localStorage.setItem("token",data.token);
+            location.href="mine.html";
+        }else{
+            alert(data.msg||"登录失败");
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+### 登录，获取 token
+POST http://localhost:8081/user/login
+Content-Type: application/x-www-form-urlencoded
+
+username=admin&password=123456
+
+### 用拿到的 token 访问用户信息
+GET http://localhost:8081/user/info
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk4MTMwMzE2LCJleHAiOjE3OTgxMzc1MTZ9.3v2jWav5y0AT1JK17rF2o2uvh9v7h4vFFBhEI82dbXE
+

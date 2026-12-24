@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>同人作品广场</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        .container {
+            padding: 20px;
+            background: #fff5f8;
+            min-height: 100vh;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+        button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 999px;
+            background: #f1d7eb;
+            color: #553850;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .search-bar {
+            margin-bottom: 16px;
+            display: flex;
+            gap:8px;
+            align-items:center;
+        }
+        .search-bar select,
+        .search-bar input {
+            padding:8px 10px;
+            border:1px solid #ddc9d8;
+            border-radius:8px;
+        }
+        .tag-list {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .tag-list span {
+            background: #f1d7eb;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+        .article-item{
+            background:#fff;
+            padding:16px;
+            border-radius:14px;
+            margin-bottom:12px;
+        }
+        .article-item h4{
+            color:#333;
+            margin-bottom:6px;
+        }
+        .sub-info{
+            color:#777;
+            font-size:13px;
+            margin-bottom:8px;
+        }
+        .tag{
+            display:inline-block;
+            background:#f1d7eb;
+            font-size:12px;
+            padding:2px 8px;
+            border-radius:99px;
+            margin:0 3px 3px 0;
+        }
+        .preview{
+            color:#555;
+            font-size:14px;
+            margin-top:8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="title">同人作品广场</div>
+        <div class="btn-group">
+            <button id="uploadBtn">发布文章</button>
+            <button id="loginBtn">个人中心</button>
+        </div>
+    </header>
+
+    <div class="search-bar">
+        <select id="searchType">
+            <option value="title">按标题搜索</option>
+            <option value="author">按作者搜索</option>
+            <option value="tag">按标签搜索</option>
+        </select>
+        <input id="searchKey" type="text" placeholder="输入关键词">
+        <button onclick="searchArticle()">搜索</button>
+    </div>
+
+    <div class="tag-list">
+        <span>短篇</span>
+        <span>HE</span>
+        <span>BE</span>
+        <span>原神</span>
+        <span>崩坏</span>
+        <span>原创</span>
+    </div>
+
+    <div id="searchResult"></div>
+    <div class="article-list" id="listBox">
+        <!-- 文章列表后面放 -->
+    </div>
+</div>
+
+<script>
+    // 跳转：校验token
+    function goPage(url) {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            location.href = "login.html";
+            return;
+        }
+        location.href = url;
+    }
+    document.getElementById('uploadBtn').onclick = function () {
+        goPage("publish.html");
+    }
+    document.getElementById('loginBtn').onclick = function () {
+        goPage("mine.html");
+    }
+
+    // 转义防xss
+    function escapeHtml(str) {
+        if (str == null) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    async function searchArticle() {
+        const type = document.getElementById("searchType").value;
+        const keyword = document.getElementById("searchKey").value.trim();
+        const box = document.getElementById("searchResult");
+
+        if (!keyword) {
+            box.innerText = "请输入搜索内容";
+            return;
+        }
+        box.innerText = "搜索中...";
+        try {
+            const res = await fetch(
+                "/article/search?type=" + encodeURIComponent(type) +
+                "&keyword=" + encodeURIComponent(keyword)
+            );
+            const data = await res.json();
+            const list = data.data || [];
+            if (list.length === 0) {
+                box.innerText = "没有找到相关文章";
+                return;
+            }
+            let html = "";
+            list.forEach(article => {
+                const tagStr = (article.tags || "")
+                    .split(",")
+                    .filter(Boolean)
+                    .map(t => `<span class="tag">${escapeHtml(t)}</span>`)
+                    .join("");
+                html += `
+                <div class="article-item">
+                    <h4>${escapeHtml(article.title)}</h4>
+                    <div class="sub-info">作者：${escapeHtml(article.author_name)}｜发布时间：${escapeHtml(article.create_time)}</div>
+                    <div>${tagStr}</div>
+                    <div class="preview">${escapeHtml(article.content).substring(0,120)}...</div>
+                </div>
+                `;
+            })
+            box.innerHTML = html;
+        } catch (e) {
+            box.innerText = "搜索出错：" + e.message;
+        }
+    }
+
+    // 回车触发搜索
+    document.getElementById("searchKey").addEventListener("keydown", e => {
+        if (e.key === "Enter") searchArticle();
+    })
+</script>
+</body>
+</html>
